@@ -1,4 +1,5 @@
 
+import os
 import time
 import sys
 from pathlib import Path
@@ -7,7 +8,10 @@ import gradio as gr
 import pandas as pd
 
 
-# Project configuration
+# --------------------------------------------------
+# PROJECT CONFIGURATION
+# --------------------------------------------------
+
 PROJECT_DIR = Path(__file__).resolve().parent
 SRC_DIR = PROJECT_DIR / "src"
 
@@ -15,6 +19,10 @@ sys.path.insert(0, str(SRC_DIR))
 
 from main_pipeline import run_pipeline
 
+
+# --------------------------------------------------
+# SQL GENERATION FUNCTION
+# --------------------------------------------------
 
 def generate_sql(question):
 
@@ -34,7 +42,7 @@ def generate_sql(question):
 
     question = question.strip()
 
-    # Guardrail 2: Question length
+    # Guardrail 2: Maximum question length
     if len(question) > 1000:
 
         return (
@@ -67,12 +75,13 @@ def generate_sql(question):
                 response
             )
 
+        # Extract structured response
         generated_sql = response.generated_sql
         status = response.status
         explanation = response.explanation
         results = response.results
 
-        # Convert database results into a DataFrame
+        # Convert database results into DataFrame
         if results:
 
             df = pd.DataFrame(results)
@@ -87,6 +96,7 @@ def generate_sql(question):
 
             df = pd.DataFrame()
 
+        # Query execution status
         if status == "success":
 
             status_message = "SQL query executed successfully!"
@@ -137,7 +147,10 @@ def generate_sql(question):
         )
 
 
-# Gradio interface
+# --------------------------------------------------
+# GRADIO USER INTERFACE
+# --------------------------------------------------
+
 with gr.Blocks(
     title="AI Text-to-SQL Generator",
     theme=gr.themes.Soft()
@@ -201,18 +214,21 @@ with gr.Blocks(
         explanation_output
     ]
 
+    # Generate SQL button
     generate_button.click(
         fn=generate_sql,
         inputs=question_input,
         outputs=outputs
     )
 
+    # Press Enter to generate SQL
     question_input.submit(
         fn=generate_sql,
         inputs=question_input,
         outputs=outputs
     )
 
+    # Example questions
     gr.Examples(
         examples=[
             ["Find students who scored above 90 marks."],
@@ -233,11 +249,15 @@ with gr.Blocks(
     )
 
 
+# --------------------------------------------------
+# APPLICATION ENTRY POINT
+# --------------------------------------------------
+
 if __name__ == "__main__":
 
     demo.queue()
 
     demo.launch(
         server_name="0.0.0.0",
-        server_port=7860
+        server_port=int(os.environ.get("PORT", 7860))
     )
