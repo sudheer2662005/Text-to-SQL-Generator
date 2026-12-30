@@ -1,34 +1,19 @@
-
-# Environment variables and API keys
+# Environment variables
 .env
 .env.*
 !.env.example
 
-# Python virtual environments
+# Python virtual environment
 venv/
 .venv/
 
-# Python cache files
+# Python cache
 __pycache__/
 *.py[cod]
-*$py.class
 
-# Testing and coverage
+# Testing
 .pytest_cache/
 .coverage
-htmlcov/
-
-# IDE settings
-.vscode/
-.idea/
-
-# Operating system files
-.DS_Store
-Thumbs.db
 
 # Logs
 *.log
-
-# Temporary files
-*.tmp
-*.bak
