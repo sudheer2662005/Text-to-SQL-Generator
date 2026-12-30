@@ -1,53 +1,64 @@
-# Text-to-SQL Generator
+# 🤖 AI Text-to-SQL Generator
 
-An AI-powered application that converts natural-language questions into SQL queries and executes them against a SQLite database. Users can ask questions in plain English and view the generated SQL and query results.
+An AI-powered application that converts natural-language questions into SQL queries and executes them against a SQLite database. Users can ask questions in plain English and view generated SQL queries, explanations, and database results.
 
-## Features
+**Live Demo:** https://text-to-sql-generator-rmcu.onrender.com
 
-- **Natural Language to SQL:** Converts user questions into SQL using Google Gemini.
-- **SQL Validation:** Uses SQLGlot to validate generated SQL and restrict access to permitted tables and columns.
+**GitHub Repository:** https://github.com/sudheer2662005/Text-to-SQL-Generator
+
+## 🚀 Features
+
+- **Natural Language to SQL:** Converts plain-English questions into SQL using Google Gemini.
+- **SQL Validation:** Uses SQLGlot to validate generated SQL queries.
 - **Read-Only Execution:** Executes queries against SQLite in read-only mode.
-- **Redis Caching:** Caches validated SQL queries to reduce repeated LLM requests and response time.
-- **Langfuse Observability:** Tracks pipeline execution and monitors LLM operations.
-- **LLM Evaluation:** Evaluates SQL validity, execution success, and result accuracy using a test dataset.
-- **Guardrails:** Includes input checks, question routing, SQL validation, and database-level read-only protection.
-- **Gradio Interface:** Provides a simple interactive web application.
+- **Redis Caching:** Caches validated SQL queries to reduce repeated LLM requests.
+- **Cloud Redis Support:** Supports hosted Redis through Upstash using `REDIS_URL`.
+- **Langfuse Observability:** Tracks pipeline execution and LLM operations.
+- **LLM Evaluation:** Evaluates SQL validity, execution success, and result accuracy.
+- **Guardrails:** Includes input validation, question routing, SQL restrictions, and database-level protection.
+- **Gradio Interface:** Provides an interactive web application.
+- **Cloud Deployment:** Deployed using Render.
 
-## Technology Stack
+## 🛠️ Technology Stack
 
 | Component | Technology |
 |---|---|
 | Programming Language | Python |
 | LLM | Google Gemini |
 | LLM Framework | LangChain |
-| SQL Database | SQLite |
+| Database | SQLite |
 | SQL Validation | SQLGlot |
-| Caching | Redis / Memurai |
+| Caching | Redis / Memurai / Upstash |
 | Observability | Langfuse |
 | User Interface | Gradio |
 | Data Processing | Pandas |
+| Deployment | Render |
 
-## Project Architecture
+## 🏗️ Project Architecture
 
 1. User enters a natural-language question.
 2. The conditional router checks whether the question relates to the student database.
 3. The system retrieves the database schema.
 4. Redis checks whether a previously validated SQL query is cached.
 5. If there is a cache miss, Google Gemini generates the SQL query.
-6. SQLGlot validates the generated query against the configured restrictions.
+6. SQLGlot validates the generated query against configured restrictions.
 7. The validated query executes against the read-only SQLite database.
-8. The application displays the SQL query and results.
+8. The application displays the SQL query, explanation, and database results.
 9. Langfuse monitors pipeline execution and evaluation scores.
 
-## Project Structure
+## 📁 Project Structure
 
 ```text
 Text-to-SQL-Generator/
+│
 ├── app.py
+├── app_streamlit_backup.py
+│
 ├── database/
 │   ├── create_database.py
 │   ├── students.db
 │   └── view_database.py
+│
 ├── src/
 │   ├── main_pipeline.py
 │   ├── complete_chain.py
@@ -62,20 +73,22 @@ Text-to-SQL-Generator/
 │   ├── evaluation_langfuse.py
 │   ├── langfuse_config.py
 │   └── ...
+│
 ├── tests/
 │   ├── evaluation_dataset.py
 │   └── test_main_pipeline.py
+│
 ├── requirements.txt
-├── .env.example
+├── .gitignore
 └── README.md
 ```
 
-## Installation and Setup
+## 💻 Installation and Setup
 
 ### 1. Clone the repository
 
 ```bash
-git clone https://github.com/YOUR_USERNAME/Text-to-SQL-Generator.git
+git clone https://github.com/sudheer2662005/Text-to-SQL-Generator.git
 cd Text-to-SQL-Generator
 ```
 
@@ -85,7 +98,7 @@ cd Text-to-SQL-Generator
 python -m venv venv
 ```
 
-Activate it on Windows PowerShell:
+Activate on Windows PowerShell:
 
 ```powershell
 .\venv\Scripts\Activate.ps1
@@ -108,33 +121,39 @@ LANGFUSE_SECRET_KEY=your_langfuse_secret_key
 LANGFUSE_BASE_URL=https://cloud.langfuse.com
 ```
 
-Never commit your `.env` file or expose API keys.
+For hosted Redis, configure:
 
-### 5. Start Redis
+```env
+REDIS_URL=your_upstash_redis_connection_url
+```
 
-Start your local Redis-compatible service, such as Memurai on Windows.
+For local development, start Memurai or another Redis-compatible service. If `REDIS_URL` is not configured, the application uses local Redis at `localhost:6379`.
 
-### 6. Run the application
+**Security:** Never commit `.env` files, passwords, or API keys to GitHub.
+
+### 5. Run the application
 
 ```bash
 python app.py
 ```
 
-Open the local Gradio interface at:
+Open the local Gradio interface:
 
-`http://127.0.0.1:7860`
+```text
+http://127.0.0.1:7860
+```
 
-## Evaluation
+## 📊 Evaluation
 
 Run the evaluation suite:
 
-```bash
+```powershell
 python .\src\evaluation.py
 ```
 
 Run evaluation with Langfuse tracking:
 
-```bash
+```powershell
 python .\src\evaluation_langfuse.py
 ```
 
@@ -148,30 +167,43 @@ The initial evaluation dataset contains eight test cases.
 | Execution Success | 100% |
 | Result Accuracy | 100% |
 
-These results reflect the current eight test cases and sample database; they do not establish performance on all possible questions.
+All eight test cases passed in the current evaluation.
 
-Evaluation scores are also sent to Langfuse for monitoring.
+*These results apply only to the current eight test cases and sample database. They do not establish accuracy for all possible natural-language questions.*
 
-## Guardrails
+## 🔐 Guardrails and Security
 
 - Rejects empty or excessively long inputs.
 - Routes questions based on student database keywords.
 - Allows only SELECT statements.
 - Restricts table and column access.
 - Rejects multiple SQL statements and SQL comments.
-- Executes database queries in read-only mode.
+- Executes queries in read-only database mode.
+- Uses Redis caching only for validated SQL queries.
 
-## Future Improvements
+## ☁️ Deployment
+
+The application is deployed on Render.
+
+**Live Application:** https://text-to-sql-generator-rmcu.onrender.com
+
+Hosted Redis configuration is supported through the `REDIS_URL` environment variable. Redis credentials and Gemini/Langfuse API keys are configured as deployment environment variables rather than committed to the repository.
+
+## 🔮 Future Improvements
 
 - Improve semantic question classification.
 - Expand the evaluation dataset.
 - Support additional database schemas.
 - Improve query-generation accuracy.
-- Deploy the application to a cloud platform with hosted Redis.
+- Add more comprehensive security and performance tests.
 
-## Author
+## 👨‍💻 Author
 
 **S. Sudheer**
 
 - GitHub: https://github.com/sudheer2662005
 - LinkedIn: https://www.linkedin.com/in/sudheer001
+
+---
+
+*Built with Python, Google Gemini, LangChain, SQLite, Redis, Langfuse and Gradio.*
